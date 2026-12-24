@@ -125,10 +125,14 @@ export default function App() {
     Record<string, { x: number; y: number }>
   >({});
   const [socialToast, setSocialToast] = useState('');
+  const [starRating, setStarRating] = useState(5);
+  const [starMsg, setStarMsg] = useState('Hover to rate us fairly!');
+  const [copyMsg, setCopyMsg] = useState('');
 
   const clickTimesRef = useRef<number[]>([]);
   const popupCounterRef = useRef(0);
   const nameRef = useRef<HTMLInputElement | null>(null);
+  const lastScrollNudgeRef = useRef(0);
 
   const bumpMemory = useCallback(
     (patch: (prev: RageMemory) => Partial<RageMemory>) => {
@@ -175,6 +179,55 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Annoying browser tab title rotator + away-tab nagging
+  useEffect(() => {
+    const titles = [
+      'EasyForm Pro — 99% Stuck (jk)',
+      '(1) New Regret — EasyForm Pro',
+      'EasyForm Pro — 100% Free*',
+      'PLEASE CLICK SOMETHING',
+    ];
+    let idx = 0;
+    const interval = window.setInterval(() => {
+      if (document.hidden) {
+        document.title = idx % 2 === 0 ? 'HEY!! COME BACK!!' : 'YOUR CURSOR MISSES YOU';
+      } else {
+        document.title = titles[idx % titles.length];
+      }
+      idx += 1;
+    }, 2200);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Copy-text sabotage toast
+  useEffect(() => {
+    const onCopy = () => {
+      rageAudio.playBoing();
+      setCopyMsg('Copied! Hope you enjoy pasting our garbage.');
+      window.setTimeout(() => setCopyMsg(''), 3500);
+    };
+    window.addEventListener('copy', onCopy);
+    return () => window.removeEventListener('copy', onCopy);
+  }, []);
+
+  // Sneaky occasional scroll-back nudge when scrolling too low
+  useEffect(() => {
+    const onScroll = () => {
+      const now = Date.now();
+      if (
+        window.scrollY > 420 &&
+        now - lastScrollNudgeRef.current > 18000
+      ) {
+        lastScrollNudgeRef.current = now;
+        window.scrollBy({ top: -110, behavior: 'smooth' });
+        setStatusBanner('Oops! Scrolled too fast. Put you back 110px.');
+        rageAudio.playBoing();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Unlock audio on first gesture + detect rage clicking
@@ -1046,6 +1099,82 @@ export default function App() {
               >
                 CLICK FOR FREE LAG!!
               </button>
+            </div>
+
+            {/* Rigged 5-Star Rating Widget */}
+            <div className="shitty-box p-4 bg-[#e6ffe6] border-2 border-[#007700] space-y-2 -rotate-1">
+              <h2 className="text-sm font-bold text-[#005500]">
+                Rate Your Experience!
+              </h2>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onMouseEnter={() => {
+                      setStarRating(5);
+                      if (star < 5) {
+                        setStarMsg('Oops, slipped to 5 stars automatically!');
+                      }
+                    }}
+                    onClick={() => {
+                      rageAudio.playBoing();
+                      setStarRating(5);
+                      setStarMsg(
+                        star < 5
+                          ? `You clicked ${star}, so we recorded 5/5! Thank you!`
+                          : 'Verified 5-star super fan!!'
+                      );
+                    }}
+                    aria-label={`Rate ${star} stars`}
+                    className={`text-2xl leading-none bg-transparent border-0 cursor-pointer ${
+                      star <= starRating ? 'text-[#ff9900]' : 'text-[#bbb]'
+                    }`}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs font-bold text-[#004400]">{starMsg}</p>
+            </div>
+
+            {/* Forever Typing Fake Support Widget */}
+            <div className="shitty-box p-3 bg-[#d9e8ff] border-2 border-[#0044aa] space-y-1.5 rotate-1">
+              <div className="flex items-center justify-between text-xs font-bold text-[#003388]">
+                <span>Live Support (1999)</span>
+                <span className="bg-[#ff0000] text-[#ffff00] px-1 text-[9px] animate-bad-blink">
+                  BATTERY: 3% (jk)
+                </span>
+              </div>
+              <p className="text-xs italic text-[#222]">
+                Greg from Support is typing<span className="animate-bad-blink">...</span>
+              </p>
+              <p className="text-[10px] text-[#555]">
+                (He has been typing since 2019.)
+              </p>
+            </div>
+
+            {/* Broken Image Gag + Best Viewed Badge */}
+            <div className="shitty-box p-3 bg-[#ece9d8] border-2 border-[#666] space-y-2">
+              <div className="flex items-center gap-2 bg-white border border-[#888] p-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center w-6 h-6 border border-black bg-[#ffcccc] text-[#cc0000] font-bold text-xs shrink-0"
+                >
+                  ×
+                </span>
+                <span className="text-[10px] font-mono text-[#444] break-all">
+                  logo_final_v2_REALLY_FINAL.bmp
+                </span>
+              </div>
+              <div className="text-center text-[10px] font-bold bg-[#000000] text-[#00ff00] py-1 font-mono">
+                BEST VIEWED IN 640×480
+              </div>
+              {copyMsg && (
+                <p className="text-[11px] font-bold bg-[#ff0000] text-[#ffff00] px-2 py-1">
+                  {copyMsg}
+                </p>
+              )}
             </div>
           </aside>
         </div>
