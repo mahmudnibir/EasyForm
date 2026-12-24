@@ -1,0 +1,6 @@
+{
+  "name": "Alderbrook",
+  "description": "A routine visitor intake portal that slowly remembers you, rewrites what you read, and refuses to let you click.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
